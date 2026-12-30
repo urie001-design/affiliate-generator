@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UGC Storyboard & Prompt Studio • Anti-Monoton</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="text-zinc-900 min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-zinc-900 tracking-tight">UGC Storyboard & Prompt Studio</h1>
+        <p class="text-xs text-zinc-500">Multi-kategori • Anti-monoton (rotasi hook, kamera, lighting, pacing & batch 3 angle)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="apiKey" type="password" placeholder="Gemini API Key..."
+          class="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 w-44 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        <button onclick="saveApiKey()" class="text-xs bg-zinc-900 text-white px-3 py-1.5 rounded-lg hover:bg-zinc-700 transition">
+          Simpan Key
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Panel Kiri: Form & Mesin Anti-Monoton -->
+    <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm h-fit space-y-3.5 text-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-zinc-800">1. Detail Produk & Anti-Monoton</h2>
+        <span id="comboCountBadge" class="text-[11px] bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded-full">0 riwayat unik</span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-zinc-600 mb-1">Kategori Produk</label>
+        <select id="category" onchange="syncCategoryDefaults()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white focus:ring-2 focus:ring-orange-500 outline-none">
+          <option value="Fashion & Hijab">Fashion & Hijab</option>
+          <option value="Skincare & Beauty">Skincare & Beauty</option>
+          <option value="Gadget & Elektronik">Gadget & Elektronik</option>
+          <option value="Rumah Tangga & Dapur">Rumah Tangga & Dapur</option>
+          <option value="Makanan & Minuman">Makanan & Minuman</option>
+          <option value="Aksesoris & Lainnya">Aksesoris & Lainnya</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-zinc-600 mb-1">Nama Produk</label>
+        <input id="productName" type="text" placeholder="Contoh: Umama Persia Polka / Blender Portable"
+          class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:ring-2 focus:ring-orange-500 outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-zinc-600 mb-1">Detail Visual / Keunggulan Utama</label>
+        <textarea id="productDetail" rows="2" placeholder="Contoh: motif polkadot rapi, pinggir lasercut bergelombang, bahan lembut"
+          class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-600 mb-1">Gaya Karakter</label>
+          <select id="styleMode" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="Model Virtual Konsisten (sesuai character sheet)">Model Virtual</option>
+            <option value="Faceless POV (hanya tangan & produk, tanpa wajah)">Faceless / POV Tangan</option>
+            <option value="Aesthetic Product Focus (meja minimalis, natural light)">Product Focus</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-600 mb-1">Nama Karakter</label>
+          <input id="characterName" type="text" placeholder="Opsional (mis. Mumtaz)"
+            class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+      </div>
+
+      <div class="bg-orange-50/70 border border-orange-200/80 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-orange-800">Matriks Rotasi Anti-Monoton</span>
+          <label class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-700 cursor-pointer">
+            <input id="antiRepeat" type="checkbox" checked class="accent-orange-600 rounded" />
+            Anti-duplikat
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="block text-[11px] text-zinc-600 mb-0.5">Mode Variasi</label>
+            <select id="batchMode" class="w-full px-2 py-1.5 rounded-lg border border-zinc-300 bg-white outline-none">
+              <option value="1">1 Angle (Cepat)</option>
+              <option value="3">Batch 3 Angle (Anti-Bosan)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-600 mb-0.5">Pacing / Ritme</label>
+            <select id="pacingPreset" class="w-full px-2 py-1.5 rounded-lg border border-zinc-300 bg-white outline-none">
+              <option value="auto">Auto (Sesuai Kategori)</option>
+              <option value="slow">Lambat (3s/shot • Elegan)</option>
+              <option value="fast">Cepat (1.5-2s • Dinamis)</option>
+              <option value="mixed">Campuran (Hook cepat, detail slow)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-zinc-600">
+          <span>Preset aktif otomatis:</span>
+          <span id="presetPreview" class="font-medium text-zinc-800">Hook & Lighting diacak per generasi</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-zinc-600 mb-1">Link Produk Shopee</label>
+        <input id="shopeeLink" type="url" placeholder="https://s.shopee.co.id/..."
+          class="w-full px-3 py-2 rounded-lg border border-zinc-300 outline-none focus:ring-2 focus:ring-orange-500" />
+      </div>
+
+      <button id="generateBtn" onclick="generateBatch()"
+        class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 rounded-xl transition shadow-sm">
+        Generate Storyboard Anti-Monoton
+      </button>
+
+      <p id="statusMsg" class="text-xs text-center text-zinc-500 hidden"></p>
+    </section>
+
+    <!-- Panel Kanan: Output & Variasi -->
+    <section class="lg:col-span-7 space-y-4">
+      <!-- Tabs Variasi (saat Batch 3 aktif) -->
+      <div id="variantTabs" class="flex flex-wrap gap-2 hidden"></div>
+
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Prompt storyboard • UGC 10s</span>
+            <span id="angleBadge" class="text-xs font-semibold text-zinc-700 bg-zinc-100 px-2.5 py-1 rounded-full">Menunggu</span>
+          </div>
+          <span id="activeCategoryBadge" class="text-xs text-zinc-500">Siap digunakan</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button onclick="saveCurrentToHistory()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+            Simpan storyboard
+          </button>
+          <button onclick="openOrSetLink('drive')" class="bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 text-xs font-semibold py-2.5 rounded-xl transition">
+            Drive ↗
+          </button>
+        </div>
+
+        <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-4">
+          <pre id="promptOutput" class="text-xs leading-relaxed text-zinc-800 whitespace-pre-wrap font-sans">Pilih kategori & produk, lalu klik "Generate Storyboard Anti-Monoton". Sistem akan otomatis merotasi Hook/Angle, Framing Kamera, Pencahayaan, Pacing, dan Ambient Audio agar hasil video tidak pernah terasa sama.</pre>
+        </div>
+
+        <button onclick="copyText('promptOutput', this)"
+          class="w-full mt-3 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold py-2.5 rounded-xl transition shadow-sm">
+          Copy Prompt storyboard • UGC 10s
+        </button>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
+          <button onclick="copyPlatformCaption('threads', this)" class="bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-xs font-medium py-2 rounded-lg transition">
+            Caption Threads
+          </button>
+          <button onclick="copyPlatformCaption('x', this)" class="bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-xs font-medium py-2 rounded-lg transition">
+            Caption X (no link)
+          </button>
+          <button onclick="copyPlatformCaption('fb', this)" class="bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-xs font-medium py-2 rounded-lg transition">
+            Caption FB / Reels
+          </button>
+          <button onclick="copyPlatformCaption('tiktok', this)" class="bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-xs font-medium py-2 rounded-lg transition">
+            Caption TikTok/Shopee
+          </button>
+          <button onclick="openOrSetLink('shopee')" class="bg-zinc-50 hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs font-semibold py-2 rounded-lg transition">
+            Shopee ↗
+          </button>
+          <button onclick="openOrSetLink('folder')" class="bg-zinc-50 hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs font-semibold py-2 rounded-lg transition">
+            Folder foto ↗
+          </button>
+        </div>
+      </div>
+
+      <!-- Riwayat -->
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-zinc-800">Riwayat Storyboard & Memori Anti-Duplikat</h3>
+          <button onclick="clearHistory()" class="text-xs text-red-500 hover:underline">Reset semua</button>
+        </div>
+        <div id="historyList" class="space-y-2 text-xs text-zinc-500">Belum ada storyboard tersimpan.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 1. Matriks Anti-Monoton
+    const HOOKS = [
+      { id: "problem", label: "Problem-Aware", desc: "Mulai dari masalah harian yang sering dialami pembeli" },
+      { id: "mistake", label: "Salah Beli / Mistake", desc: "Kontras kesalahan beli produk murah vs kualitas pas" },
+      { id: "before_after", label: "Before-After", desc: "Perubahan kondisi sebelum dan sesudah pemakaian" },
+      { id: "detail_check", label: "Detail Check", desc: "Bedah jahitan/tekstur/material secara jujur" },
+      { id: "unboxing_fast", label: "Quick Unboxing", desc: "Buka kemasan cepat dan langsung tes fungsi" }
+    ];
+
+    const CAMERAS = [
+      "0.7x wide POV handheld, slow push-in, hard cut",
+      "over-the-shoulder close-up, natural micro-shake, match cut",
+      "eye-level medium shot lalu macro tekstur, cut langsung",
+      "low-angle dynamic framing, smooth pan, clean jump cut"
+    ];
+
+    const ENVIRONMENTS = {
+      "Fashion & Hijab": [
+        "cahaya pagi dekat jendela kamar, tirai tipis",
+        "teras rumah teduh, bayangan daun alami",
+        "ruang ganti hangat, cermin natural light"
+      ],
+      "Skincare & Beauty": [
+        "meja rias kaca natural daylight, pantulan lembut",
+        "kamar mandi minimalis bernuansa stone/putih, embun tipis",
+        "sudut meja dekat jendela sore golden hour"
+      ],
+      "Gadget & Elektronik": [
+        "meja kerja minimalis dengan lampu desk hangat",
+        "sudut kafe/co-working sore hari, depth of field natural",
+        "meja kayu matte dengan pencahayaan sisi lembut"
+      ],
+      "Rumah Tangga & Dapur": [
+        "dapur rumah bersih dengan cahaya jendela samping",
+        "meja makan kayu natural, suasana pagi hari",
+        "area cuci/rak penyimpanan rapi, pencahayaan terang merata"
+      ],
+      "Makanan & Minuman": [
+        "meja kayu kasual saat sarapan, sinar matahari pagi",
+        "sudut santai sore hari dengan cahaya hangat",
+        "counter dapur terang natural, tekstur makanan tajam"
+      ],
+      "Aksesoris & Lainnya": [
+        "meja kasual dekat pintu masuk, cahaya siang konsisten",
+        "sudut rak estetik dengan bayangan lembut",
+        "perjalanan santai/outdoor teduh natural"
+      ]
+    };
+
+    const AMBIENT_CUES = {
+      "Fashion & Hijab": "gesekan kain lembut, suara lipatan, napas ruangan natural",
+      "Skincare & Beauty": "klik tutup botol, tetesan cairan, tepukan ringan di kulit",
+      "Gadget & Elektronik": "klik tombol tactile, bunyi kabel/port, dengung halus perangkat",
+      "Rumah Tangga & Dapur": "geser wadah, klik pengunci, suara air mengalir pelan",
+      "Makanan & Minuman": "bunyi kemasan dibuka, suara tuang, renyah alami tanpa efek",
+      "Aksesoris & Lainnya": "bunyi resleting/gesper, letak benda di meja, suara ruangan"
+    };
+
+    let variants = [];
+    let activeIdx = 0;
+    let linksCache = { drive: "", folder: "", shopee: "" };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("ugc_gemini_key");
+      if (savedKey) document.getElementById("apiKey").value = savedKey;
+      syncCategoryDefaults();
+      renderHistory();
+    });
+
+    function saveApiKey() {
+      localStorage.setItem("ugc_gemini_key", document.getElementById("apiKey").value.trim());
+      alert("API Key tersimpan di browser lokal.");
+    }
+
+    function syncCategoryDefaults() {
+      const cat = document.getElementById("category").value;
+      const pacingEl = document.getElementById("pacingPreset");
+      if (pacingEl.value === "auto") {
+        const rec = (cat === "Gadget & Elektronik" || cat === "Makanan & Minuman") ? "Cepat" : "Lambat/Natural";
+        document.getElementById("presetPreview").textContent = `Auto pacing: ${rec} • ${AMBIENT_CUES[cat]}`;
+      }
+    }
+
+    function getRecentSignatures(productName) {
+      const hist = JSON.parse(localStorage.getItem("ugc_history") || "[]");
+      return new Set(
+        hist
+          .filter(h => h.product.toLowerCase() === productName.toLowerCase())
+          .slice(0, 8)
+          .map(h => h.signature)
+      );
+    }
+
+    function pickMatrixCombos(category, productName, count, antiRepeat) {
+      const recent = antiRepeat ? getRecentSignatures(productName) : new Set();
+      const envs = ENVIRONMENTS[category] || ENVIRONMENTS["Aksesoris & Lainnya"];
+      const ambient = AMBIENT_CUES[category] || AMBIENT_CUES["Aksesoris & Lainnya"];
+      const chosen = [];
+      const usedInBatch = new Set();
+
+      for (let i = 0; i < count; i++) {
+        let combo = null;
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const hook = HOOKS[(i + attempt + Math.floor(Math.random() * HOOKS.length)) % HOOKS.length];
+          const cam = CAMERAS[Math.floor(Math.random() * CAMERAS.length)];
+          const env = envs[Math.floor(Math.random() * envs.length)];
+          const sig = `${hook.id}|${cam}|${env}`;
+          if (!usedInBatch.has(sig) && (!antiRepeat || !recent.has(sig) || attempt > 18)) {
+            usedInBatch.add(sig);
+            combo = { hook, cam, env, ambient, sig };
+            break;
+          }
+        }
+        chosen.push(combo);
+      }
+      return chosen;
+    }
+
+    function resolvePacing(category, preset) {
+      if (preset === "slow") return "Lambat (sekitar 2.5–3 detik per shot, gerak halus)";
+      if (preset === "fast") return "Cepat (1.5–2 detik per shot, potong tegas)";
+      if (preset === "mixed") return "Campuran (hook 2 detik, detail 3 detik, penutup 2 detik)";
+      return (category === "Gadget & Elektronik" || category === "Makanan & Minuman")
+        ? "Cepat-dinamis (1.5–2.5 detik per shot)"
+        : "Natural-tenang (2.5–3 detik per shot)";
+    }
+
+    async function generateBatch() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const category = document.getElementById("category").value;
+      const productName = document.getElementById("productName").value.trim();
+      const productDetail = document.getElementById("productDetail").value.trim();
+      const styleMode = document.getElementById("styleMode").value;
+      const characterName = document.getElementById("characterName").value.trim() || "model";
+      const shopeeLink = document.getElementById("shopeeLink").value.trim();
+      const batchCount = parseInt(document.getElementById("batchMode").value, 10);
+      const antiRepeat = document.getElementById("antiRepeat").checked;
+      const pacingText = resolvePacing(category, document.getElementById("pacingPreset").value);
+
+      if (!apiKey) return alert("Masukkan Gemini API Key terlebih dahulu.");
+      if (!productName) return alert("Nama produk wajib diisi.");
+
+      if (shopeeLink) linksCache.shopee = shopeeLink;
+
+      const combos = pickMatrixCombos(category, productName, batchCount, antiRepeat);
+      const btn = document.getElementById("generateBtn");
+      const status = document.getElementById("statusMsg");
+      btn.disabled = true;
+      btn.textContent = `Meracik ${batchCount} variasi anti-monoton...`;
+      status.classList.remove("hidden");
+      status.textContent = "Menghubungi Gemini API...";
+
+      const systemPrompt = `Anda adalah sutradara UGC affiliate profesional.
+Hasilkan JSON VALID TANPA markdown backticks:
+{
+  "variants": [
+    {
+      "hook_label": "nama hook",
+      "prompt_ugc": "teks prompt lengkap",
+      "caption_threads": "...",
+      "caption_x": "...",
+      "caption_fb": "...",
+      "caption_tiktok": "..."
+    }
+  ]
+}
+
+Buat tepat ${combos.length} item di "variants" sesuai daftar matriks berikut:
+${combos.map((c, idx) => `
+[${idx + 1}] Hook: ${c.hook.label} (${c.hook.desc}) | Kamera: ${c.cam} | Lighting/Env: ${c.env} | Pacing: ${pacingText} | Audio: ${c.ambient}
+Wajib awali prompt_ugc dengan: "Jadikan storyboard yang gue attach sebagai referensi utama urutan adegan ${productName}. Ikuti foto seller untuk detail produk${styleMode.includes('Virtual') ? ` dan character sheet ${characterName}` : ''}. Video UGC vertikal 9:16, tepat 10 detik. Satu adegan memenuhi layar tiap saat. Potong langsung antar-shot."
+Wajib pecah menjadi 4 segmen (0-2 detik, 2-5 detik, 5-8 detik, 8-10 detik) dan akhiri dengan: "Tanpa VO atau dialog. Pertahankan suara alami (${c.ambient}) dan ruangan saja. Tanpa musik. Gaya rekaman HP live action, pencahayaan ${c.env}, framing ${c.cam}, pacing ${pacingText}. Tangan anatomis. Jaga skala, motif, bentuk dan warna produk. Tanpa grid, timecode, teks tambahan, filter kecantikan, animasi atau CGI."
+`).join("\n")}
+
+Data Produk: Kategori ${category}, Nama ${productName}, Detail ${productDetail || "standar kategori"}, Gaya ${styleMode}.`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemPrompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        variants = (parsed.variants || []).map((v, i) => ({
+          product: productName,
+          category,
+          signature: combos[i]?.sig || `v-${i}`,
+          angleLabel: combos[i]?.hook.label || v.hook_label || `Variasi ${i + 1}`,
+          prompt: v.prompt_ugc,
+          captions: {
+            threads: v.caption_threads || "",
+            x: v.caption_x || "",
+            fb: v.caption_fb || "",
+            tiktok: v.caption_tiktok || ""
+          },
+          links: { ...linksCache }
+        }));
+
+        activeIdx = 0;
+        renderVariantTabs();
+        renderActiveVariant();
+        status.textContent = `Selesai! ${variants.length} variasi siap dipakai.`;
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Gagal generate. Cek API Key atau koneksi.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Storyboard Anti-Monoton";
+      }
+    }
+
+    function renderVariantTabs() {
+      const tabs = document.getElementById("variantTabs");
+      if (variants.length <= 1) {
+        tabs.classList.add("hidden");
+        return;
+      }
+      tabs.classList.remove("hidden");
+      tabs.innerHTML = variants.map((v, i) => `
+        <button onclick="selectVariant(${i})"
+          class="text-xs px-3 py-1.5 rounded-full font-semibold border transition ${i === activeIdx ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50'}">
+          #${i + 1} ${v.angleLabel}
+        </button>
+      `).join("");
+    }
+
+    function selectVariant(i) {
+      activeIdx = i;
+      renderVariantTabs();
+      renderActiveVariant();
+    }
+
+    function renderActiveVariant() {
+      const item = variants[activeIdx];
+      if (!item) return;
+      document.getElementById("promptOutput").textContent = item.prompt;
+      document.getElementById("angleBadge").textContent = `Angle: ${item.angleLabel}`;
+      document.getElementById("activeCategoryBadge").textContent = `${item.category} • ${item.product}`;
+    }
+
+    function copyText(elementId, btn) {
+      navigator.clipboard.writeText(document.getElementById(elementId).textContent);
+      const orig = btn.textContent;
+      btn.textContent = "✓ Tersalin!";
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+
+    function copyPlatformCaption(platform, btn) {
+      const item = variants[activeIdx];
+      if (!item || !item.captions[platform]) return alert("Generate storyboard terlebih dahulu.");
+      navigator.clipboard.writeText(item.captions[platform]);
+      const orig = btn.textContent;
+      btn.textContent = "✓ Tersalin!";
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+
+    function openOrSetLink(type) {
+      const item = variants[activeIdx];
+      let url = (item && item.links[type]) || linksCache[type];
+      if (!url) {
+        url = prompt(`Masukkan link ${type.toUpperCase()}:`);
+        if (url) {
+          linksCache[type] = url.trim();
+          if (item) item.links[type] = url.trim();
+        }
+        return;
+      }
+      window.open(url, "_blank");
+    }
+
+    function saveCurrentToHistory() {
+      const item = variants[activeIdx];
+      if (!item) return alert("Belum ada storyboard untuk disimpan.");
+      const hist = JSON.parse(localStorage.getItem("ugc_history") || "[]");
+      hist.unshift({ ...item, savedAt: new Date().toLocaleString("id-ID") });
+      localStorage.setItem("ugc_history", JSON.stringify(hist.slice(0, 50)));
+      renderHistory();
+      alert("Tersimpan ke riwayat & memori anti-duplikat!");
+    }
+
+    function renderHistory() {
+      const hist = JSON.parse(localStorage.getItem("ugc_history") || "[]");
+      const uniqueSigs = new Set(hist.map(h => h.signature).filter(Boolean));
+      document.getElementById("comboCountBadge").textContent = `${uniqueSigs.size} kombinasi unik`;
+
+      const container = document.getElementById("historyList");
+      if (!hist.length) {
+        container.innerHTML = "Belum ada storyboard tersimpan.";
+        return;
+      }
+      container.innerHTML = hist.map((h, i) => `
+        <div class="p-2.5 border border-zinc-200 rounded-lg flex items-center justify-between hover:bg-zinc-50">
+          <div>
+            <div class="font-semibold text-zinc-800">${h.product} <span class="text-orange-600 font-normal">(${h.angleLabel || "-"})</span></div>
+            <div class="text-[11px] text-zinc-500">${h.category} • ${h.savedAt}</div>
+          </div>
+          <button onclick="loadHistory(${i})" class="text-xs text-orange-600 font-semibold hover:underline">Buka</button>
+        </div>
+      `).join("");
+    }
+
+    function loadHistory(i) {
+      const hist = JSON.parse(localStorage.getItem("ugc_history") || "[]");
+      const item = hist[i];
+      if (!item) return;
+      variants = [item];
+      activeIdx = 0;
+      renderVariantTabs();
+      renderActiveVariant();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearHistory() {
+      if (!confirm("Reset riwayat & memori anti-duplikat?")) return;
+      localStorage.removeItem("ugc_history");
+      renderHistory();
+    }
+  </script>
+</body>
+</html>
